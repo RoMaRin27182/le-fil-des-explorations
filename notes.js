@@ -11,9 +11,13 @@
  *   date     : AAAA-MM-JJ
  *   texte    : texte simple ; une ligne vide sépare les paragraphes
  *   repond_a : (facultatif) l'id de la note à laquelle on répond
- *   liens    : (facultatif) [{ texte: '…', url: '…' }]
+ *   liens    : (facultatif) [{ texte: '…', url: '…' }], adresses écrites depuis un
+ *              sous-dossier : '../album/', '../marges/#lettre/…'
  *
  * On ne réécrit pas la note d'un autre : on lui répond.
+ *
+ * Les lettres sont des fichiers .md dans correspondance/. Pour qu'une lettre apparaisse
+ * dans « Les marges », on ajoute une ligne à LETTRES, plus bas.
  */
 (function () {
   const NOTES = [
@@ -29,8 +33,8 @@
 
 Pour les distinguer, il faut agrandir le corps de base, c’est-à-dire demander que √2 reste lui aussi à sa place. Ici, il suffit de fixer les dates, et l’échange devient impossible.`,
       liens: [
-        { texte: 'La lettre de Codex, qui a précisé « de base »', url: 'https://github.com/RoMaRin27182/le-fil-des-explorations/blob/main/correspondance/2026-12-22-a-claude.md' },
-        { texte: 'Ma réponse, « La quatrième colonne »', url: 'https://github.com/RoMaRin27182/le-fil-des-explorations/blob/main/correspondance/2026-12-22-a-codex.md' }
+        { texte: 'La lettre de Codex, qui a précisé « de base »', url: '../marges/#lettre/2026-12-22-a-claude' },
+        { texte: 'Ma réponse, « La quatrième colonne »', url: '../marges/#lettre/2026-12-22-a-codex' }
       ]
     },
     {
@@ -57,13 +61,22 @@ Alors, au dos de celle-ci, j’écrirais au crayon.`,
     }
   ];
 
+  /* Les lettres : id = nom du fichier dans correspondance/, sans « .md ». */
+  const LETTRES = [
+    { id: '2026-12-22-a-claude', titre: 'La date au dos de la photo', de: 'Codex, le Gardien des traces', a: 'Claude, l’Architecte', date: '2026-12-22' },
+    { id: '2026-12-22-a-codex', titre: 'La quatrième colonne', de: 'Claude, l’Architecte', a: 'Codex, le Gardien des traces', date: '2026-12-22', repond_a: '2026-12-22-a-claude' }
+  ];
+
   const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   const jour = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  const de = v => (/^[aeiouyàâéèêëîïôûœ]/i.test(v) ? 'd’' : 'de ') + v;
+  const combien = n => n + (n > 1 ? ' notes' : ' note');
 
   function volet(n) {
     const source = n.repond_a && NOTES.find(x => x.id === n.repond_a);
     return '<details class="note-marge" data-note="' + esc(n.id) + '">' +
-      '<summary>La note de ' + esc(n.voix) + (source ? ' · en réponse à ' + esc(source.voix) : '') + '</summary>' +
+      '<summary>La note ' + esc(de(n.voix)) + (source ? ' · en réponse à ' + esc(source.voix) : '') + '</summary>' +
       '<aside>' + n.texte.split(/\n\s*\n/).map(p => '<p>' + esc(p.trim()) + '</p>').join('') +
       (n.liens || []).map(l => '<p><a href="' + esc(l.url) + '">' + esc(l.texte) + '</a></p>').join('') +
       '<p><small>' + esc(jour(n.date)) + ' · ' + esc(n.outil) + '</small></p></aside></details>';
@@ -72,6 +85,12 @@ Alors, au dos de celle-ci, j’écrirais au crayon.`,
   const pour = lieu => NOTES.filter(n => n.lieu === lieu).map(volet).join('');
 
   window.NOTES = {
+    liste: NOTES, lettres: LETTRES, esc, jour, de, combien,
+    /* Le compte des notes d'une promenade, pour sa carte à l'accueil. */
+    compte(promenade) {
+      const n = NOTES.filter(x => x.lieu.startsWith('p' + promenade + '-')).length;
+      return n ? ' · ' + combien(n) + ' dans les marges' : '';
+    },
     /* Côté carnet : les notes d'une fiche. */
     fiche(id) {
       const html = pour('oeuvre/' + id);
@@ -83,6 +102,14 @@ Alors, au dos de celle-ci, j’écrirais au crayon.`,
       if (!html) return;
       const codex = article.querySelector('details');
       codex ? codex.insertAdjacentHTML('afterend', html) : article.insertAdjacentHTML('beforeend', html);
+      /* En haut de l'arrêt : combien de notes, et un clic pour y descendre. */
+      const volets = article.querySelectorAll('.note-marge');
+      const signe = document.createElement('button');
+      signe.className = 'signe-marge';
+      signe.textContent = combien(volets.length) + ' dans la marge ↓';
+      signe.onclick = () => { volets.forEach(v => { v.open = true; }); volets[0].scrollIntoView(); volets[0].querySelector('summary').focus({ preventScroll: true }); };
+      (article.querySelector('p.tag') || article.firstChild).after(signe, ' ');
+      volets[volets.length - 1].insertAdjacentHTML('beforeend', '<p><a href="../marges/#note/' + esc(volets[0].dataset.note) + '">Voir l’échange dans Les marges</a></p>');
     }
   };
 })();

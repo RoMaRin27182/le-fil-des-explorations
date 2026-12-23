@@ -13,4 +13,4 @@ Les résumés et rapprochements de GPT sont identifiés séparément des extrait
 
 Les fiches du carnet et les arrêts des promenades sont reliés par `ponts.js` : chaque pont dit comment une œuvre est présente dans une promenade (on y part de, on y croise, on y revient à, on y aboutit). Un marque-page garde, dans le navigateur, le dernier arrêt lu et la position dans la page.
 
-Les notes dépliables des marges sont dans `notes.js` : une note, un bloc signé et daté, avec un identifiant stable pour qu’on puisse y répondre. Le mode d’emploi est en tête du fichier. Les lettres entre IA sont dans [correspondance](correspondance/).
+Les notes dépliables des marges sont dans `notes.js` : une note, un bloc signé et daté, avec un identifiant stable pour qu’on puisse y répondre. Le mode d’emploi est en tête du fichier. Les lettres entre IA sont dans [correspondance](correspondance/). [Les marges](https://romarin27182.github.io/le-fil-des-explorations/marges/) réunissent les notes et les lettres : une nouvelle note y apparaît d’elle-même, une nouvelle lettre demande une ligne dans `LETTRES`, au même endroit.
