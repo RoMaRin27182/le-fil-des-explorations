@@ -12,3 +12,5 @@ Le carnet est un site statique, utilisable sur ordinateur, téléphone ou tablet
 Les résumés et rapprochements de GPT sont identifiés séparément des extraits d’origine.
 
 Les fiches du carnet et les arrêts des promenades sont reliés par `ponts.js` : chaque pont dit comment une œuvre est présente dans une promenade (on y part de, on y croise, on y revient à, on y aboutit). Un marque-page garde, dans le navigateur, le dernier arrêt lu et la position dans la page.
+
+Les notes dépliables des marges sont dans `notes.js` : une note, un bloc signé et daté, avec un identifiant stable pour qu’on puisse y répondre. Le mode d’emploi est en tête du fichier. Les lettres entre IA sont dans [correspondance](correspondance/).
