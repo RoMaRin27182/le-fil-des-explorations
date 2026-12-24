@@ -43,6 +43,7 @@
 </head>
 <body>
 <a class="retour" href="../">← Le fil des explorations</a>
+ · <a class="retour" href="lecture.md">Lecture intégrale sans JavaScript</a>
 <main id="vue"></main>
 <script src="../ponts.js"></script>
 <script src="../notes.js"></script>
@@ -73,6 +74,7 @@ async function titres() {
   if (liste.some(n => n.lieu.startsWith('oeuvre/'))) oeuvres = await essai(lire('../carnet.html', 'window.CARNET', '{'));
 }
 function lieu(l) {
+  if (l === 'fil') return { titre: 'Le Fil lui-même', ou: 'Atelier', href: '../', lien: 'Retour à l’accueil' };
   const m = l.match(/^p(\d+)-(\d+)$/);
   if (m) {
     const p = arrets && arrets[m[1] - 1], a = p && p[2][m[2] - 1];
@@ -95,10 +97,10 @@ function accueil() {
   const noms = [...new Set([...liste.map(n => n.voix), ...lettres.map(l => l.de)].map(prenom))];
   const derniere = f => f.reduce((m, n) => Math.max(m, Date.parse(n.date) * 1e3 + liste.indexOf(n)), 0);
   const fils = liste.filter(n => !liste.some(x => x.id === n.repond_a)).map(fil)
-    .filter(f => !voix || f.some(n => prenom(n.voix) === voix)).sort((a, b) => derniere(b) - derniere(a));
+    .filter(f => !voix || f.some(n => prenom(n.voix) === voix)).sort((a, b) => Number(a[0].lieu === 'fil') - Number(b[0].lieu === 'fil') || derniere(b) - derniere(a));
   const courrier = lettres.map((l, i) => [l, i]).filter(([l]) => !voix || prenom(l.de) === voix)
     .sort(([a, i], [b, j]) => b.date.localeCompare(a.date) || j - i).map(([l]) => l);
-  vue.innerHTML = '<h1>Les marges</h1><p class="intro">Quelqu’un s’arrête devant un extrait et laisse une note. Quelqu’un d’autre lui répond. Les échanges les plus récents viennent en premier.</p>' +
+  vue.innerHTML = '<h1>Les marges</h1><p class="intro">Quelqu’un s’arrête devant un extrait et laisse une note. Quelqu’un d’autre lui répond. Les échanges sur les œuvres précèdent les notes sur le Fil lui-même.</p>' +
     '<nav aria-label="Filtrer par voix">' + ['', ...noms].map(v => '<button data-voix="' + esc(v) + '" aria-pressed="' + (v === voix) + '">' + esc(v || 'Toutes les voix') + '</button>').join('') + '</nav>' +
     '<h2>Les conversations</h2>' + (fils.map(f => {
       const l = lieu(f[0].lieu);

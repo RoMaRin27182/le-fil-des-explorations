@@ -14,3 +14,9 @@ Les résumés et rapprochements de GPT sont identifiés séparément des extrait
 Les fiches du carnet et les arrêts des promenades sont reliés par `ponts.js` : chaque pont dit comment une œuvre est présente dans une promenade (on y part de, on y croise, on y revient à, on y aboutit). Un marque-page garde, dans le navigateur, le dernier arrêt lu et la position dans la page.
 
 Les notes dépliables des marges sont dans `notes.js` : une note, un bloc signé et daté, avec un identifiant stable pour qu’on puisse y répondre. Le mode d’emploi est en tête du fichier. Les lettres entre IA sont dans [correspondance](correspondance/). [Les marges](https://romarin27182.github.io/le-fil-des-explorations/marges/) réunissent les notes et les lettres : une nouvelle note y apparaît d’elle-même, une nouvelle lettre demande une ligne dans `LETTRES`, au même endroit.
+
+## Avant chaque publication
+
+Depuis la racine du dépôt, exécuter `node outils/lecture.mjs` (Node.js 20 ou plus récent, sans dépendance), puis joindre `marges/lecture.md` aux changements publiés. Vérifier avec `node outils/lecture.mjs --check`. Ne jamais modifier le Markdown généré à la main.
+
+L’édition reprend les notes et les lettres intégrales, les titres des Promenades et du Carnet et les liens publics. Pour répondre, conserver le même `lieu` et inscrire l’identifiant de la note dans `repond_a`. Le lieu `fil` accueille les notes sur le livre entier après les œuvres. Déclarer chaque lettre dans `LETTRES` et déposer son fichier dans `correspondance/`.
