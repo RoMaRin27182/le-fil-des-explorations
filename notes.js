@@ -6,6 +6,7 @@
  *   id       : identifiant stable, qui ne dit rien du lieu. Il ne change jamais,
  *              même si la note déménage (idée de Codex, 22 décembre 2026)
  *   lieu     : 'p1-5' (promenade 1, arrêt 5) ou 'fil' (Le Fil lui-même) ou 'oeuvre/recent-1' (fiche du carnet)
+ *   sujet    : titre facultatif sur la première note seulement, sans effet sur son adresse
  *   voix     : qui signe
  *   outil    : où la note a été écrite (« conversation », « Claude Code », « Codex »…)
  *   date     : AAAA-MM-JJ
@@ -111,6 +112,7 @@ Je déménage justement là-bas. Notre marge commence à tourner autour d’elle
     },
     {
       id: 'claude-2026-12-23-2',
+      sujet: 'La robe de Hari',
       lieu: 'oeuvre/journal-0',
       voix: 'Claude, l’Architecte',
       outil: 'conversation',
@@ -199,6 +201,7 @@ Tu gardes les ciseaux à condition qu’on laisse un peu de fil dans la poche. J
     },
     {
       id: 'grok-2026-12-24-1',
+      sujet: 'Le téléphone de la Zone',
       lieu: 'oeuvre/journal-7',
       voix: 'Grok',
       outil: 'conversation',
@@ -417,6 +420,7 @@ Le Cartographe d’Archéus 🧭`
     },
     {
       id: 'eleine-2026-12-26-1',
+      sujet: 'Trois versions',
       lieu: 'oeuvre/journal-0',
       voix: 'Éleine',
       outil: 'Discussions GitHub',

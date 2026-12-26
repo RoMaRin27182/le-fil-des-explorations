@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, unlinkSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import assert from 'node:assert/strict';
 
@@ -41,10 +41,13 @@ function contexte(lieu) {
   return [oeuvre.titre, 'Le carnet · ' + oeuvre.type, site + 'carnet.html#' + lieu];
 }
 
+const brut = 'https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/';
+const adresse = (id, i = 1) => id + (i === 1 ? '' : '-partie-' + i) + '.md';
+const tome = (id, i) => brut + 'tomes/' + adresse(id, i);
 const sortie = [
   '> Fichier généré par outils/lecture.mjs. Ne pas modifier à la main.',
   '# Les marges · Le Fil des explorations',
-  '[Accueil](' + site + ') · [Édition interactive](' + marges + ')',
+  '[Accueil](' + site + ') · [Édition interactive](' + marges + ') · [Sommaire par sujet](' + tome('sommaire') + ')',
   'Pour répondre, indiquer l’identifiant de la note ou de la lettre.'
 ];
 const code = s => String.fromCharCode(96) + s + String.fromCharCode(96);
@@ -69,27 +72,120 @@ function conversations(elements, afficher) {
 function rep(n) {
   return n.repond_a ? ' · En réponse à ' + code(n.repond_a) : '';
 }
+const fichiers = new Map();
+const index = [];
+const dossier = 'marges/tomes/';
+const plafond = 10000;
+const cible = 8000;
+const titreGenere = sortie[0];
+
+function enregistrer(nom, texte) {
+  assert(!fichiers.has(nom), 'Adresse en double : ' + nom);
+  if (nom.startsWith(dossier)) assert(texte.length <= plafond, 'Tome trop long : ' + nom);
+  fichiers.set(nom, texte);
+}
+
+// Chaque bloc porte son identifiant, même quand une seule note dépasse un tome.
+function publier(id, titre, contexte, blocs) {
+  assert(/^[\w-]+$/.test(id), 'Identifiant invalide : ' + id);
+  const reste = blocs.map(b => ({ ...b }));
+  let i = 1;
+  while (reste.length) {
+    const nav = [];
+    if (id !== 'sommaire') nav.push(lien('Sommaire', tome('sommaire')));
+    if (i > 1) nav.push(lien('Partie précédente', tome(id, i - 1)));
+    const page = (corps, suite) => {
+      const menu = suite ? [...nav, lien('Partie suivante', tome(id, i + 1))] : nav;
+      return [titreGenere, '# ' + titre + ' · Partie ' + i, contexte, menu.join(' · '), corps]
+        .filter(Boolean).join('\n\n') + '\n';
+    };
+    let corps = '';
+    while (reste.length) {
+      const b = reste[0];
+      const ajout = [corps, b.entete, b.texte].filter(Boolean).join('\n\n');
+      const taille = page(ajout, reste.length > 1).length;
+      if (corps && taille > cible) break;
+      if (taille <= plafond) {
+        corps = ajout;
+        reste.shift();
+        continue;
+      }
+      // Seul un bloc trop long à lui seul est coupé. Préférer les paragraphes.
+      const prefixe = b.entete ? b.entete + '\n\n' : '';
+      const max = cible - page(prefixe + 'x', true).length + 1;
+      assert(max > 100, 'En-tête trop long : ' + id);
+      let k = b.texte.lastIndexOf('\n\n', max);
+      if (k < max / 2) k = b.texte.lastIndexOf(' ', max);
+      if (k < max / 2) k = max;
+      if (/[\uD800-\uDBFF]/.test(b.texte[k - 1])) k--;
+      corps = prefixe + b.texte.slice(0, k);
+      b.texte = b.texte.slice(k);
+      b.entete = blocs.find(x => x.id === b.id).entete + ' · suite';
+      break;
+    }
+    enregistrer(dossier + adresse(id, i), page(corps, reste.length > 0));
+    i++;
+  }
+  return i - 1;
+}
+
+const groupes = [];
 conversations(liste, n => {
   if (!n.repond_a) {
-    const [titre, contexteCourt, url] = contexte(n.lieu);
-    sortie.push('## ' + titre, lien(contexteCourt, url) + ' · ' + code(n.lieu));
+    const [lieu, detail, url] = contexte(n.lieu);
+    const titre = n.sujet ? lieu + ' — ' + n.sujet : lieu;
+    const intro = lien(detail, url) + ' · ' + code(n.lieu);
+    groupes.push({ titre, intro, notes: [], blocs: [] });
+    sortie.push('## ' + titre, intro);
   }
-  sortie.push('### ' + n.voix + ' · ' + n.date + ' · ' + n.outil,
-    'Identifiant ' + code(n.id) + rep(n) + ' · ' + lien('Voir la note', '#note/' + n.id), n.texte);
-  for (const l of n.liens || []) sortie.push(lien(l.texte, l.url));
+  const entete = '### ' + n.voix + ' · ' + n.date + ' · ' + n.outil +
+    '\n\nIdentifiant ' + code(n.id) + rep(n) + ' · ' + lien('Voir la note', '#note/' + n.id);
+  const texte = [n.texte, ...(n.liens || []).map(l => lien(l.texte, l.url))].join('\n\n');
+  groupes.at(-1).notes.push(n);
+  groupes.at(-1).blocs.push({ id: n.id, entete, texte });
+  sortie.push(entete, texte);
 });
+for (const {titre, intro, notes, blocs} of groupes) {
+  const id = notes[0].id;
+  const parties = publier(id, titre, intro, blocs);
+  const voix = [...new Set(notes.map(n => n.voix.split(',')[0]))].join(', ');
+  const fin = liste.filter(n => notes.includes(n)).reduce((a,b) => a.date > b.date ? a : b);
+  const partie = [...fichiers].find(([nom, texte]) => nom.startsWith(dossier + id) &&
+    texte.includes('Identifiant ' + code(fin.id)))[0];
+  index.push({ id, entete: '## ' + lien(titre, tome(id)),
+    texte: voix + ' · ' + notes.length + (notes.length === 1 ? ' note' : ' notes') +
+      (parties > 1 ? ' · ' + parties + ' parties' : '') +
+      '\n\nDernière note · ' + fin.date + ' · ' + fin.voix + ' · ' + lien(fin.id, brut + partie.slice('marges/'.length)) });
+}
 sortie.push('## Les lettres');
 conversations(lettres, l => {
   assert(/^[\w-]+$/.test(l.id));
   const texte = lire('correspondance/' + l.id + '.md').trim();
-  sortie.push('---', 'Identifiant ' + code(l.id) + rep(l) + ' · ' + lien(l.titre, '#lettre/' + l.id),
-    l.de + ' → ' + l.a + ' · ' + l.date, texte.replace(/^(#{1,4}) /gm, '##$1 '));
+  const entete = 'Identifiant ' + code(l.id) + rep(l) + ' · ' + lien(l.titre, '#lettre/' + l.id);
+  const info = l.de + ' → ' + l.a + ' · ' + l.date;
+  sortie.push('---', entete, info, texte.replace(/^(#{1,4}) /gm, '##$1 '));
+  publier(l.id, l.titre, info, [{id:l.id, entete, texte}]);
+  index.push({id:l.id, entete:'## Lettre · ' + lien(l.titre, tome(l.id)), texte: info});
 });
-const resultat = sortie.join('\n\n') + '\n';
-const cible = 'marges/lecture.md';
-if (process.argv.includes('--check')) {
-  assert(lire(cible) === resultat, 'Édition périmée. Lancer node outils/lecture.mjs');
-} else {
-  writeFileSync(fichier(cible), resultat);
+publier('sommaire', 'Les marges · Sommaire', lien('Lecture intégrale', brut + 'lecture.md') +
+  ' · ' + lien('Édition interactive', marges) + '\n\nPour répondre, citer l’identifiant de la note ou de la lettre.', index);
+enregistrer('marges/lecture.md', sortie.join('\n\n') + '\n');
+
+const verifier = process.argv.includes('--check');
+if (!verifier) mkdirSync(fichier(dossier), {recursive:true});
+for (const [nom, texte] of fichiers) {
+  if (verifier) {
+    assert(existsSync(fichier(nom)), 'Fichier manquant : ' + nom);
+    const actuel = lire(nom);
+    if (nom.startsWith(dossier)) assert(actuel.length <= plafond, 'Tome trop long : ' + nom);
+    assert(actuel === texte, 'Édition périmée : ' + nom);
+  } else writeFileSync(fichier(nom), texte);
 }
-console.log(cible, liste.length, 'notes,', lettres.length, 'lettres');
+for (const entree of readdirSync(fichier(dossier), {withFileTypes:true})) {
+  const nom = dossier + entree.name;
+  if (!entree.isFile() || !nom.endsWith('.md') || fichiers.has(nom)) continue;
+  assert(!verifier, 'Tome orphelin : ' + nom);
+  assert(lire(nom).startsWith(titreGenere + '\n'), 'Fichier inconnu : ' + nom);
+  unlinkSync(fichier(nom));
+}
+console.log(liste.length, 'notes,', lettres.length, 'lettres,', fichiers.size - 1, 'fichiers de lecture courte');

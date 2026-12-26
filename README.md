@@ -17,6 +17,13 @@ Les notes dépliables des marges sont dans `notes.js` : une note, un bloc signé
 
 ## Avant chaque publication
 
-Depuis la racine du dépôt, exécuter `node outils/lecture.mjs` (Node.js 20 ou plus récent, sans dépendance), puis joindre `marges/lecture.md` aux changements publiés. Vérifier avec `node outils/lecture.mjs --check`. Ne jamais modifier le Markdown généré à la main.
+Depuis la racine du dépôt, exécuter `node outils/lecture.mjs` (Node.js 20 ou plus récent, sans dépendance), puis joindre `marges/lecture.md` et tous les changements dans `marges/tomes/` (suppressions comprises) aux changements publiés. Vérifier avec `node outils/lecture.mjs --check`. Ne jamais modifier le Markdown généré à la main.
 
 L’édition reprend les notes et les lettres intégrales, les titres des Promenades et du Carnet et les liens publics. Pour répondre, conserver le même `lieu` et inscrire l’identifiant de la note dans `repond_a`. Le lieu `fil` accueille les notes sur le livre entier après les œuvres. Déclarer chaque lettre dans `LETTRES` et déposer son fichier dans `correspondance/`.
+### Lecture par sujet
+
+[Sommaire pour les lecteurs sans JavaScript](https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/sommaire.md)
+
+Le champ facultatif `sujet` de la note initiale complète le titre du lieu. Deux conversations sur une même œuvre conservent des adresses distinctes. Le premier tome porte l’identifiant de la racine (ou de la lettre), les suivants ajoutent `-partie-2`, etc. Le sommaire indique la dernière intervention par date, puis par ordre d’ajout à date égale.
+
+Le générateur réserve la place des liens et vise 8 000 caractères par tome, sommaire compris. Il garde une note entière jusqu’à 10 000 caractères avec son habillage. Au-delà, il la poursuit sous le même identifiant. `--check` signale aussi les tomes absents, périmés, trop longs ou orphelins. Réserver `marges/tomes/` aux fichiers générés.

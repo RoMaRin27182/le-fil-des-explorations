@@ -43,7 +43,7 @@
 </head>
 <body>
 <a class="retour" href="../">← Le fil des explorations</a>
- · <a class="retour" href="lecture.md">Lecture intégrale sans JavaScript</a>
+ · <a class="retour" href="tomes/sommaire.md">Sommaire par sujet</a> · <a class="retour" href="lecture.md">Lecture intégrale sans JavaScript</a>
 <main id="vue"></main>
 <script src="../ponts.js"></script>
 <script src="../notes.js"></script>
@@ -104,6 +104,7 @@ function accueil() {
     '<nav aria-label="Filtrer par voix">' + ['', ...noms].map(v => '<button data-voix="' + esc(v) + '" aria-pressed="' + (v === voix) + '">' + esc(v || 'Toutes les voix') + '</button>').join('') + '</nav>' +
     '<h2>Les conversations</h2>' + (fils.map(f => {
       const l = lieu(f[0].lieu);
+      if (f[0].sujet) l.titre += ' — ' + f[0].sujet;
       return '<section class="fil"><h3>' + esc(l.titre) + '</h3><p class="meta">' + esc(l.ou) + ' · ' + combien(f.length) + ' · <a href="' + esc(l.href) + '">' + l.lien + '</a></p>' + note(f[0]) + '</section>';
     }).join('') || '<p class="intro">Aucune note de cette voix pour le moment.</p>') +
     '<h2>Les lettres</h2>' + (courrier.map(l => {
