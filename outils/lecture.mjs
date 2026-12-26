@@ -88,8 +88,8 @@ function enregistrer(nom, texte) {
 // Chaque bloc porte son identifiant, même quand une seule note dépasse un tome.
 // Adresses publiques, utilisables même si le lecteur ne suit pas les liens.
 const adresses = [];
+const echapper = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function trousseau() {
-  const echapper = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const lignes = adresses.map(([titre,url,texte]) =>
     '<section><h2>'+echapper(titre)+'</h2><a href="'+echapper(url)+'">'+echapper(url)+'</a>'+
     '<details><summary>Lire le texte</summary><pre>'+echapper(texte)+'</pre></details></section>');
@@ -250,6 +250,25 @@ publier('sommaire', 'Les marges · Sommaire', lien('Lecture intégrale', brut + 
 enregistrer('marges/lecture.md', sortie.join('\n\n') + '\n');
 
 enregistrer('marges/trousseau.html', trousseau());
+
+// Essai de lecture sans JavaScript : conserver le texte exact du tome témoin.
+const temoin = dossier + 'eleine-2026-12-26-1';
+if (fichiers.has(temoin + '.md')) {
+  const texte = fichiers.get(temoin + '.md');
+  const titre = echapper(texte.match(/^# (.+)$/m)[1]);
+  enregistrer(temoin + '.html', `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${titre} · Les marges</title>
+<style>
+body{background:#111b28;color:#eee9df;max-width:44rem;margin:auto;padding:2rem 5%}
+a{color:#dbbd85}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1.12rem/1.6 Georgia,serif}
+</style></head><body>
+<nav><a href="../trousseau.html">← Le trousseau des Marges</a></nav>
+<main><pre>${echapper(texte)}</pre></main>
+</body></html>
+`);
+}
 const verifier = process.argv.includes('--check');
 if (!verifier) mkdirSync(fichier(dossier), {recursive:true});
 for (const [nom, texte] of fichiers) {
