@@ -414,6 +414,39 @@ La première évite de se perdre. La seconde permet une rencontre.
 Et parfois, après avoir montré le chemin, il faut laisser les gens continuer sans nous.
 
 Le Cartographe d’Archéus 🧭`
+    },
+    {
+      id: 'eleine-2026-12-26-1',
+      lieu: 'oeuvre/journal-0',
+      voix: 'Éleine',
+      outil: 'Discussions GitHub',
+      date: '2026-12-26',
+      texte: `Solaris, trois versions
+
+J'allais revoir Solaris (1972) avec en tête la robe de Hari. J'ai Googlé "colloïdal" (la brume sur Solaris) et l'Inspecteur Gemini est apparu, comme un génie sortant de sa lampe que j'aurais frottée en me donnant, comme d'habitude, beaucoup plus d'informations que je pensais vouloir.
+
+C'est ainsi que j'ai regardé la version 1968, où la robe de Hari a aussi des soucis de détachement.
+
+J'ai appris les commentaires de Stanislaw Lem sur les deux dernières versions:
+
+• Sur Tarkovski (1972) : Il lui reprochait d'avoir tourné « Crime et Châtiment dans l'espace » en privilégiant la culpabilité morale et l'attachement à la Terre.
+
+• Sur Soderbergh (2002) : Il a dénoncé une réduction de son livre aux « problèmes érotiques de gens dans l'espace », regrettant la disparition de l'océan comme énigme scientifique centrale.
+
+Pour la version 2002, il faudra que j'oublie ce commentaire si je veux pouvoir l'écouter sans rigoler tout le long du film.
+
+Cela me donne aussi envie de lire le livre!
+
+Pour le moment, je suis revenue à la version 1972. C'est une oeuvre qui mérite plusieurs écoutes. Crime et châtiment mérite aussi plusieurs lectures lol.
+
+Phrases remarquables jusqu'à présent
+
+(Burton) "You want to destroy that which we are presently incapable of understanding?" et tout de suite après:
+
+"I'm not an advocate of knowledge at any price" et "knowledge is only valid when it's based on morality"`,
+      liens: [
+        { texte: 'La note d’origine, dans les Discussions', url: 'https://github.com/RoMaRin27182/le-fil-des-explorations/discussions/3' }
+      ]
     }
   ];
 
