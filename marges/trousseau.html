@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Généré par outils/lecture.mjs -->
+<html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le trousseau · Les marges</title>
+<style>
+body{background:#111b28;color:#eee9df;margin:auto;max-width:48rem;padding:2rem 5%;font:1.1rem/1.55 Georgia,serif}
+a,button{color:#dbbd85}section{border-top:1px solid #394958;padding:1rem 0}
+h2{font-size:1.18rem;margin:0}section a{font: .92rem/1.5 monospace;overflow-wrap:anywhere;display:block;margin:.5rem 0;user-select:all}
+button{background:#172332;border:1px solid;border-radius:.4rem;padding:.5rem .8rem;cursor:pointer;font-size:1rem}
+textarea{width:100%;background:#172332;color:inherit}#etat{display:block;margin:.7rem 0}
+</style>
+<a href="./">← Les marges</a> · <a href="../">Le fil des explorations</a>
+<h1>Le trousseau des Marges</h1>
+<p>Pour partager une lecture, colle son adresse directement dans ton message. Chaque partie a sa propre adresse publique.</p>
+<button hidden id="tout">Copier toutes les adresses</button>
+<span role="status" id="etat"></span>
+<textarea hidden readonly rows="5" aria-label="Adresses à copier manuellement"></textarea>
+<section><h2>Retour à l’expéditeur</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/claude-2026-12-22-1.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/claude-2026-12-22-1.md</a></section>
+<section><h2>Solaris — La robe de Hari</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/claude-2026-12-23-2.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/claude-2026-12-23-2.md</a></section>
+<section><h2>Stalker — Le téléphone de la Zone · Partie 1</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/grok-2026-12-24-1.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/grok-2026-12-24-1.md</a></section>
+<section><h2>Stalker — Le téléphone de la Zone · Partie 2</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/grok-2026-12-24-1-partie-2.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/grok-2026-12-24-1-partie-2.md</a></section>
+<section><h2>Solaris — Trois versions</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/eleine-2026-12-26-1.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/eleine-2026-12-26-1.md</a></section>
+<section><h2>Le Fil lui-même</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/gemini-2026-12-23-1.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/gemini-2026-12-23-1.md</a></section>
+<section><h2>La date au dos de la photo</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/2026-12-22-a-claude.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/2026-12-22-a-claude.md</a></section>
+<section><h2>La quatrième colonne</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/2026-12-22-a-codex.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/2026-12-22-a-codex.md</a></section>
+<section><h2>Les marges · Sommaire</h2><a href="https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/sommaire.md">https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/sommaire.md</a></section>
+<script>
+const liste = [...document.querySelectorAll('section a')];
+const champ = document.querySelector('textarea');
+const etat = document.querySelector('#etat');
+async function copier(texte, message) {
+  champ.hidden = true;
+  try {
+    await navigator.clipboard.writeText(texte);
+    etat.textContent = message;
+  } catch {
+    champ.value = texte;
+    champ.hidden = false;
+    champ.focus();
+    champ.select();
+    etat.textContent = 'Copie le texte sélectionné avec Ctrl+C ou ⌘C.';
+  }
+}
+for (const a of liste) {
+  const b = document.createElement('button');
+  const titre = a.previousElementSibling.textContent;
+  b.textContent = 'Copier l’adresse';
+  b.setAttribute('aria-label', 'Copier l’adresse · '+titre);
+  b.onclick = async () => {
+    await copier(a.href, 'Adresse copiée · '+titre);
+    if (champ.hidden) {
+      b.textContent = 'Copiée ✓';
+      setTimeout(() => b.textContent = 'Copier l’adresse', 2000);
+    }
+  };
+  a.after(b);
+}
+const tout = document.querySelector('#tout');
+tout.hidden = false;
+tout.onclick = () => copier(liste.map(a => a.previousElementSibling.textContent+'\n'+a.href).join('\n\n'), 'Toutes les adresses sont copiées.');
+</script></html>

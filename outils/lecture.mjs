@@ -86,6 +86,68 @@ function enregistrer(nom, texte) {
 }
 
 // Chaque bloc porte son identifiant, même quand une seule note dépasse un tome.
+// Adresses publiques, utilisables même si le lecteur ne suit pas les liens.
+const adresses = [];
+function trousseau() {
+  const echapper = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const lignes = adresses.map(([titre,url]) =>
+    '<section><h2>'+echapper(titre)+'</h2><a href="'+echapper(url)+'">'+echapper(url)+'</a></section>');
+  return `<!doctype html>
+<!-- Généré par outils/lecture.mjs -->
+<html lang="fr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Le trousseau · Les marges</title>
+<style>
+body{background:#111b28;color:#eee9df;margin:auto;max-width:48rem;padding:2rem 5%;font:1.1rem/1.55 Georgia,serif}
+a,button{color:#dbbd85}section{border-top:1px solid #394958;padding:1rem 0}
+h2{font-size:1.18rem;margin:0}section a{font: .92rem/1.5 monospace;overflow-wrap:anywhere;display:block;margin:.5rem 0;user-select:all}
+button{background:#172332;border:1px solid;border-radius:.4rem;padding:.5rem .8rem;cursor:pointer;font-size:1rem}
+textarea{width:100%;background:#172332;color:inherit}#etat{display:block;margin:.7rem 0}
+</style>
+<a href="./">← Les marges</a> · <a href="../">Le fil des explorations</a>
+<h1>Le trousseau des Marges</h1>
+<p>Pour partager une lecture, colle son adresse directement dans ton message. Chaque partie a sa propre adresse publique.</p>
+<button hidden id="tout">Copier toutes les adresses</button>
+<span role="status" id="etat"></span>
+<textarea hidden readonly rows="5" aria-label="Adresses à copier manuellement"></textarea>
+${lignes.join('\n')}
+<script>
+const liste = [...document.querySelectorAll('section a')];
+const champ = document.querySelector('textarea');
+const etat = document.querySelector('#etat');
+async function copier(texte, message) {
+  champ.hidden = true;
+  try {
+    await navigator.clipboard.writeText(texte);
+    etat.textContent = message;
+  } catch {
+    champ.value = texte;
+    champ.hidden = false;
+    champ.focus();
+    champ.select();
+    etat.textContent = 'Copie le texte sélectionné avec Ctrl+C ou ⌘C.';
+  }
+}
+for (const a of liste) {
+  const b = document.createElement('button');
+  const titre = a.previousElementSibling.textContent;
+  b.textContent = 'Copier l’adresse';
+  b.setAttribute('aria-label', 'Copier l’adresse · '+titre);
+  b.onclick = async () => {
+    await copier(a.href, 'Adresse copiée · '+titre);
+    if (champ.hidden) {
+      b.textContent = 'Copiée ✓';
+      setTimeout(() => b.textContent = 'Copier l’adresse', 2000);
+    }
+  };
+  a.after(b);
+}
+const tout = document.querySelector('#tout');
+tout.hidden = false;
+tout.onclick = () => copier(liste.map(a => a.previousElementSibling.textContent+'\\n'+a.href).join('\\n\\n'), 'Toutes les adresses sont copiées.');
+</script></html>
+`;
+}
 function publier(id, titre, contexte, blocs) {
   assert(/^[\w-]+$/.test(id), 'Identifiant invalide : ' + id);
   const reste = blocs.map(b => ({ ...b }));
@@ -125,6 +187,9 @@ function publier(id, titre, contexte, blocs) {
     }
     enregistrer(dossier + adresse(id, i), page(corps, reste.length > 0));
     i++;
+  }
+  for (let k = 1; k < i; k++) {
+    adresses.push([titre + (i > 2 ? ' · Partie ' + k : ''), tome(id,k)]);
   }
   return i - 1;
 }
@@ -171,6 +236,7 @@ publier('sommaire', 'Les marges · Sommaire', lien('Lecture intégrale', brut + 
   ' · ' + lien('Édition interactive', marges) + '\n\nPour répondre, citer l’identifiant de la note ou de la lettre.', index);
 enregistrer('marges/lecture.md', sortie.join('\n\n') + '\n');
 
+enregistrer('marges/trousseau.html', trousseau());
 const verifier = process.argv.includes('--check');
 if (!verifier) mkdirSync(fichier(dossier), {recursive:true});
 for (const [nom, texte] of fichiers) {
@@ -188,4 +254,4 @@ for (const entree of readdirSync(fichier(dossier), {withFileTypes:true})) {
   assert(lire(nom).startsWith(titreGenere + '\n'), 'Fichier inconnu : ' + nom);
   unlinkSync(fichier(nom));
 }
-console.log(liste.length, 'notes,', lettres.length, 'lettres,', fichiers.size - 1, 'fichiers de lecture courte');
+console.log(liste.length, 'notes,', lettres.length, 'lettres,', adresses.length, 'adresses dans le trousseau');
