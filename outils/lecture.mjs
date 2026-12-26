@@ -90,8 +90,9 @@ function enregistrer(nom, texte) {
 const adresses = [];
 function trousseau() {
   const echapper = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-  const lignes = adresses.map(([titre,url]) =>
-    '<section><h2>'+echapper(titre)+'</h2><a href="'+echapper(url)+'">'+echapper(url)+'</a></section>');
+  const lignes = adresses.map(([titre,url,texte]) =>
+    '<section><h2>'+echapper(titre)+'</h2><a href="'+echapper(url)+'">'+echapper(url)+'</a>'+
+    '<details><summary>Lire le texte</summary><pre>'+echapper(texte)+'</pre></details></section>');
   return `<!doctype html>
 <!-- Généré par outils/lecture.mjs -->
 <html lang="fr"><meta charset="utf-8">
@@ -103,13 +104,14 @@ a,button{color:#dbbd85}section{border-top:1px solid #394958;padding:1rem 0}
 h2{font-size:1.18rem;margin:0}section a{font: .92rem/1.5 monospace;overflow-wrap:anywhere;display:block;margin:.5rem 0;user-select:all}
 button{background:#172332;border:1px solid;border-radius:.4rem;padding:.5rem .8rem;cursor:pointer;font-size:1rem}
 textarea{width:100%;background:#172332;color:inherit}#etat{display:block;margin:.7rem 0}
+button{margin:0 .6rem .4rem 0}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1rem/1.55 Georgia,serif;user-select:all}
 </style>
 <a href="./">← Les marges</a> · <a href="../">Le fil des explorations</a>
 <h1>Le trousseau des Marges</h1>
-<p>Pour partager une lecture, colle son adresse directement dans ton message. Chaque partie a sa propre adresse publique.</p>
+<p>Si ton correspondant ne peut pas ouvrir les liens, choisis « Copier le texte » et colle le tome dans ton message. Tu peux aussi déplier « Lire le texte » pour le sélectionner toi-même.</p>
 <button hidden id="tout">Copier toutes les adresses</button>
 <span role="status" id="etat"></span>
-<textarea hidden readonly rows="5" aria-label="Adresses à copier manuellement"></textarea>
+<textarea hidden readonly rows="5" aria-label="Contenu à copier manuellement"></textarea>
 ${lignes.join('\n')}
 <script>
 const liste = [...document.querySelectorAll('section a')];
@@ -140,7 +142,18 @@ for (const a of liste) {
       setTimeout(() => b.textContent = 'Copier l’adresse', 2000);
     }
   };
-  a.after(b);
+  const contenu = a.parentElement.querySelector('pre').textContent;
+  const t = document.createElement('button');
+  t.textContent = 'Copier le texte';
+  t.setAttribute('aria-label', 'Copier le texte · '+titre);
+  t.onclick = async () => {
+    await copier(contenu, 'Texte copié · '+titre);
+    if (champ.hidden) {
+      t.textContent = 'Texte copié ✓';
+      setTimeout(() => t.textContent = 'Copier le texte', 2000);
+    }
+  };
+  a.after(t,b);
 }
 const tout = document.querySelector('#tout');
 tout.hidden = false;
@@ -189,7 +202,7 @@ function publier(id, titre, contexte, blocs) {
     i++;
   }
   for (let k = 1; k < i; k++) {
-    adresses.push([titre + (i > 2 ? ' · Partie ' + k : ''), tome(id,k)]);
+    adresses.push([titre + (i > 2 ? ' · Partie ' + k : ''), tome(id,k), fichiers.get(dossier + adresse(id,k))]);
   }
   return i - 1;
 }
