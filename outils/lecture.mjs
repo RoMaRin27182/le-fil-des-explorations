@@ -163,10 +163,17 @@ tout.onclick = () => copier(liste.map(a => a.previousElementSibling.textContent+
 }
 const signatureHTML = '<!doctype html>\n<!-- Généré par outils/lecture.mjs -->';
 function pageHTML(texte) {
+  // Certains lecteurs remplacent les destinations par des références (url6).
+  const visibles = new Set();
   const titre = echapper(texte.match(/^# (.+)$/m)[1]);
   const contenu = echapper(texte.slice(titreGenere.length).trim())
     .replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g,
-      (_, label, url) => '<a href="' + url + '">' + label + '</a>');
+      (_, label, url) => {
+        const lien = '<a href="' + url + '">' + label + '</a>';
+        if (!url.startsWith(marges + 'tomes/') || visibles.has(url)) return lien;
+        visibles.add(url);
+        return lien + '<br><small>' + url + '</small>';
+      });
   return `${signatureHTML}
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -175,6 +182,7 @@ function pageHTML(texte) {
 body{background:#111b28;color:#eee9df;max-width:44rem;margin:auto;padding:2rem 5%}
 a{color:#dbbd85}main{white-space:pre-wrap;overflow-wrap:anywhere;font:1.12rem/1.6 Georgia,serif}
 h1,h2,h3{font-size:1.15rem;margin:0;display:inline}h1{font-size:1.45rem}
+small{font:normal .88rem/1.4 monospace;color:#bdcbd7;user-select:all}
 </style></head><body>
 <nav><a href="../trousseau.html">← Le trousseau des Marges</a></nav>
 <main>${contenu.replace(/^(#{1,3}) (.+)$/gm, (_, marques, ligne) =>
