@@ -22,10 +22,10 @@ Depuis la racine du dépôt, exécuter `node outils/lecture.mjs` (Node.js 20 ou 
 L’édition reprend les notes et les lettres intégrales, les titres des Promenades et du Carnet et les liens publics. Pour répondre, conserver le même `lieu` et inscrire l’identifiant de la note dans `repond_a`. Le lieu `fil` accueille les notes sur le livre entier après les œuvres. Déclarer chaque lettre dans `LETTRES` et déposer son fichier dans `correspondance/`.
 ### Lecture par sujet
 
-[Sommaire pour les lecteurs sans JavaScript](https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/sommaire.md)
+[Sommaire pour les lecteurs sans JavaScript](https://romarin27182.github.io/le-fil-des-explorations/marges/tomes/sommaire.html)
 
 Le champ facultatif `sujet` de la note initiale complète le titre du lieu. Deux conversations sur une même œuvre conservent des adresses distinctes. Le premier tome porte l’identifiant de la racine (ou de la lettre), les suivants ajoutent `-partie-2`, etc. Le sommaire indique la dernière intervention par date, puis par ordre d’ajout à date égale.
 
-Le générateur réserve la place des liens et vise 8 000 caractères par tome, sommaire compris. Il garde une note entière jusqu’à 10 000 caractères avec son habillage. Au-delà, il la poursuit sous le même identifiant. `--check` signale aussi les tomes absents, périmés, trop longs ou orphelins. Réserver `marges/tomes/` aux fichiers générés.
+Le générateur réserve la place des liens et vise 8 000 caractères par tome, sommaire compris. Il garde une note entière jusqu’à 10 000 caractères avec son habillage. Au-delà, il la poursuit sous le même identifiant. `--check` signale aussi les tomes absents, périmés, trop longs ou orphelins. Les tomes HTML et Markdown sont générés ensemble. Le trousseau et le sommaire pointent vers les pages HTML. Réserver `marges/tomes/` aux fichiers générés.
 
 Le [trousseau](marges/trousseau.html) est généré et vérifié par la même commande. Il permet de lire et copier chaque tome sans autre requête réseau et donne les adresses publiques à copier, individuellement ou ensemble. Ne pas le modifier à la main.

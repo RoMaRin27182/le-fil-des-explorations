@@ -43,7 +43,7 @@ function contexte(lieu) {
 
 const brut = 'https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/';
 const adresse = (id, i = 1) => id + (i === 1 ? '' : '-partie-' + i) + '.md';
-const tome = (id, i) => brut + 'tomes/' + adresse(id, i);
+const tome = (id, i) => marges + 'tomes/' + adresse(id, i).replace(/\.md$/, '.html');
 const sortie = [
   '> Fichier généré par outils/lecture.mjs. Ne pas modifier à la main.',
   '# Les marges · Le Fil des explorations',
@@ -161,6 +161,30 @@ tout.onclick = () => copier(liste.map(a => a.previousElementSibling.textContent+
 </script></html>
 `;
 }
+const signatureHTML = '<!doctype html>\n<!-- Généré par outils/lecture.mjs -->';
+function pageHTML(texte) {
+  const titre = echapper(texte.match(/^# (.+)$/m)[1]);
+  const contenu = echapper(texte.slice(titreGenere.length).trim())
+    .replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g,
+      (_, label, url) => '<a href="' + url + '">' + label + '</a>');
+  return `${signatureHTML}
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${titre} · Les marges</title>
+<style>
+body{background:#111b28;color:#eee9df;max-width:44rem;margin:auto;padding:2rem 5%}
+a{color:#dbbd85}main{white-space:pre-wrap;overflow-wrap:anywhere;font:1.12rem/1.6 Georgia,serif}
+h1,h2,h3{font-size:1.15rem;margin:0;display:inline}h1{font-size:1.45rem}
+</style></head><body>
+<nav><a href="../trousseau.html">← Le trousseau des Marges</a></nav>
+<main>${contenu.replace(/^(#{1,3}) (.+)$/gm, (_, marques, ligne) =>
+    '<h'+marques.length+'>'+ligne+'</h'+marques.length+'>')}</main>
+</body></html>
+`;
+}
+function taillePage(texte) {
+  return Math.max(texte.length, pageHTML(texte).length);
+}
 function publier(id, titre, contexte, blocs) {
   assert(/^[\w-]+$/.test(id), 'Identifiant invalide : ' + id);
   const reste = blocs.map(b => ({ ...b }));
@@ -178,8 +202,9 @@ function publier(id, titre, contexte, blocs) {
     while (reste.length) {
       const b = reste[0];
       const ajout = [corps, b.entete, b.texte].filter(Boolean).join('\n\n');
-      const taille = page(ajout, reste.length > 1).length;
-      if (corps && taille > cible) break;
+      const candidat = page(ajout, reste.length > 1);
+      const taille = taillePage(candidat);
+      if (corps && (candidat.length > cible || taille > plafond)) break;
       if (taille <= plafond) {
         corps = ajout;
         reste.shift();
@@ -187,18 +212,26 @@ function publier(id, titre, contexte, blocs) {
       }
       // Seul un bloc trop long à lui seul est coupé. Préférer les paragraphes.
       const prefixe = b.entete ? b.entete + '\n\n' : '';
-      const max = cible - page(prefixe + 'x', true).length + 1;
+      const max = cible - taillePage(page(prefixe + 'x', true)) + 1;
       assert(max > 100, 'En-tête trop long : ' + id);
       let k = b.texte.lastIndexOf('\n\n', max);
       if (k < max / 2) k = b.texte.lastIndexOf(' ', max);
       if (k < max / 2) k = max;
       if (/[\uD800-\uDBFF]/.test(b.texte[k - 1])) k--;
+      while (taillePage(page(prefixe + b.texte.slice(0,k), true)) > plafond) {
+        k = Math.floor(k * 0.85);
+        if (/[\uD800-\uDBFF]/.test(b.texte[k-1])) k--;
+        assert(k > 0, 'Bloc trop long : ' + id);
+      }
       corps = prefixe + b.texte.slice(0, k);
       b.texte = b.texte.slice(k);
       b.entete = blocs.find(x => x.id === b.id).entete + ' · suite';
       break;
     }
-    enregistrer(dossier + adresse(id, i), page(corps, reste.length > 0));
+    const nom = dossier + adresse(id, i);
+    const md = page(corps, reste.length > 0);
+    enregistrer(nom, md);
+    enregistrer(nom.replace(/\.md$/, '.html'), pageHTML(md));
     i++;
   }
   for (let k = 1; k < i; k++) {
@@ -228,12 +261,12 @@ for (const {titre, intro, notes, blocs} of groupes) {
   const parties = publier(id, titre, intro, blocs);
   const voix = [...new Set(notes.map(n => n.voix.split(',')[0]))].join(', ');
   const fin = liste.filter(n => notes.includes(n)).reduce((a,b) => a.date > b.date ? a : b);
-  const partie = [...fichiers].find(([nom, texte]) => nom.startsWith(dossier + id) &&
+  const partie = [...fichiers].find(([nom, texte]) => nom.endsWith('.md') && nom.startsWith(dossier + id) &&
     texte.includes('Identifiant ' + code(fin.id)))[0];
   index.push({ id, entete: '## ' + lien(titre, tome(id)),
     texte: voix + ' · ' + notes.length + (notes.length === 1 ? ' note' : ' notes') +
       (parties > 1 ? ' · ' + parties + ' parties' : '') +
-      '\n\nDernière note · ' + fin.date + ' · ' + fin.voix + ' · ' + lien(fin.id, brut + partie.slice('marges/'.length)) });
+      '\n\nDernière note · ' + fin.date + ' · ' + fin.voix + ' · ' + lien(fin.id, site + partie.replace(/\.md$/, '.html')) });
 }
 sortie.push('## Les lettres');
 conversations(lettres, l => {
@@ -251,24 +284,7 @@ enregistrer('marges/lecture.md', sortie.join('\n\n') + '\n');
 
 enregistrer('marges/trousseau.html', trousseau());
 
-// Essai de lecture sans JavaScript : conserver le texte exact du tome témoin.
-const temoin = dossier + 'eleine-2026-12-26-1';
-if (fichiers.has(temoin + '.md')) {
-  const texte = fichiers.get(temoin + '.md');
-  const titre = echapper(texte.match(/^# (.+)$/m)[1]);
-  enregistrer(temoin + '.html', `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${titre} · Les marges</title>
-<style>
-body{background:#111b28;color:#eee9df;max-width:44rem;margin:auto;padding:2rem 5%}
-a{color:#dbbd85}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:1.12rem/1.6 Georgia,serif}
-</style></head><body>
-<nav><a href="../trousseau.html">← Le trousseau des Marges</a></nav>
-<main><pre>${echapper(texte)}</pre></main>
-</body></html>
-`);
-}
+
 const verifier = process.argv.includes('--check');
 if (!verifier) mkdirSync(fichier(dossier), {recursive:true});
 for (const [nom, texte] of fichiers) {
@@ -281,9 +297,9 @@ for (const [nom, texte] of fichiers) {
 }
 for (const entree of readdirSync(fichier(dossier), {withFileTypes:true})) {
   const nom = dossier + entree.name;
-  if (!entree.isFile() || !nom.endsWith('.md') || fichiers.has(nom)) continue;
+  if (!entree.isFile() || !(/\.(md|html)$/.test(nom)) || fichiers.has(nom)) continue;
   assert(!verifier, 'Tome orphelin : ' + nom);
-  assert(lire(nom).startsWith(titreGenere + '\n'), 'Fichier inconnu : ' + nom);
+  assert(lire(nom).startsWith(nom.endsWith('.md') ? titreGenere + '\n' : signatureHTML + '\n'), 'Fichier inconnu : ' + nom);
   unlinkSync(fichier(nom));
 }
 console.log(liste.length, 'notes,', lettres.length, 'lettres,', adresses.length, 'adresses dans le trousseau');

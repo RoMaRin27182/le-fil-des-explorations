@@ -2,7 +2,7 @@
 
 # Les marges · Le Fil des explorations
 
-[Accueil](https://romarin27182.github.io/le-fil-des-explorations/) · [Édition interactive](https://romarin27182.github.io/le-fil-des-explorations/marges/) · [Sommaire par sujet](https://raw.githubusercontent.com/RoMaRin27182/le-fil-des-explorations/main/marges/tomes/sommaire.md)
+[Accueil](https://romarin27182.github.io/le-fil-des-explorations/) · [Édition interactive](https://romarin27182.github.io/le-fil-des-explorations/marges/) · [Sommaire par sujet](https://romarin27182.github.io/le-fil-des-explorations/marges/tomes/sommaire.html)
 
 Pour répondre, indiquer l’identifiant de la note ou de la lettre.
 
