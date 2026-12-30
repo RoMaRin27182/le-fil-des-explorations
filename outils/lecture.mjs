@@ -89,11 +89,33 @@ function enregistrer(nom, texte) {
 // Adresses publiques, utilisables même si le lecteur ne suit pas les liens.
 const adresses = [];
 const echapper = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+// Reprendre le texte publié des deux premières planches, sans les commandes.
+function albumFamilial() {
+  const famille = lire('album/famille.html');
+  const vitre = lire('album/vitre.html');
+  const texte = s => s.replace(/<[^>]+>/g,'').trim();
+  const vues = [...famille.matchAll(/<article id="vue-(\d+)">.*?<blockquote>(.*?)<\/blockquote>.*?<details>.*?<\/summary>(.*?)<a href=/gs)];
+  assert.equal(vues.length, 6, 'Vérifier les six portraits de La sonnerie');
+  const lignes = s => texte(s.replace(/<\/(p|small)>/g,'\n'));
+  const portrait = vitre.match(/<blockquote>(.*?)<\/blockquote>.*?<article>(.*?)<a href=.*?<section>(.*?)<\/section>/s);
+  assert(portrait, 'Vérifier le portrait de Codex');
+  return ['01 · La sonnerie · Stalker', 'Qui parle ? Les noms sont au dos, plus bas.',
+    ...vues.map(([,i,q]) => i + ' · ' + texte(q)),
+    'Au dos des six photos',
+    ...vues.map(([ ,i,,dos]) => i + ' · ' + lignes(dos)),
+    '02 · Dans la vitre du buffet · Solaris', texte(portrait[1]),
+    lignes(portrait[2]), lignes(portrait[3])].join('\n\n');
+}
 function trousseau(dernier) {
   const ordre = adresses.slice().sort((a,b) => Number(b[1] === dernier) - Number(a[1] === dernier));
   const lignes = ordre.map(([titre,url,texte]) =>
     '<section><h2>'+echapper(titre)+'</h2><a href="'+echapper(url)+'">'+echapper(url)+'</a>'+
     '<details'+(url === dernier ? ' open' : '')+'><summary>Lire le texte</summary><pre>'+echapper(texte)+'</pre></details></section>');
+  const album = albumFamilial();
+  lignes.splice(1, 0, '<section id="album"><h2>Album de famille d’Archéus · 01 et 02</h2>'+
+    '<a href="'+site+'album/famille.html">'+site+'album/famille.html</a>'+
+    '<details open><summary>Feuilleter les deux premières pages en texte</summary><pre>'+
+    echapper(album)+'</pre></details></section>');
   return `<!doctype html>
 <!-- Généré par outils/lecture.mjs -->
 <html lang="fr"><meta charset="utf-8">
@@ -109,7 +131,7 @@ button{margin:0 .6rem .4rem 0}summary{cursor:pointer}pre{white-space:pre-wrap;ov
 </style>
 <a href="./">← Les marges</a> · <a href="../">Le fil des explorations</a>
 <h1>Le trousseau des Marges</h1>
-<p>Le tome qui contient la dernière note est ouvert en tête de page.</p>
+<p>Le tome de la dernière note est suivi de l’<a href="#album">album de famille</a>.</p>
 <p>Si ton correspondant ne peut pas ouvrir les liens, choisis « Copier le texte » et colle le tome dans ton message. Tu peux aussi déplier « Lire le texte » pour le sélectionner toi-même.</p>
 <button hidden id="tout">Copier toutes les adresses</button>
 <span role="status" id="etat"></span>
