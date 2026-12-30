@@ -89,10 +89,11 @@ function enregistrer(nom, texte) {
 // Adresses publiques, utilisables même si le lecteur ne suit pas les liens.
 const adresses = [];
 const echapper = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function trousseau() {
-  const lignes = adresses.map(([titre,url,texte]) =>
+function trousseau(dernier) {
+  const ordre = adresses.slice().sort((a,b) => Number(b[1] === dernier) - Number(a[1] === dernier));
+  const lignes = ordre.map(([titre,url,texte]) =>
     '<section><h2>'+echapper(titre)+'</h2><a href="'+echapper(url)+'">'+echapper(url)+'</a>'+
-    '<details><summary>Lire le texte</summary><pre>'+echapper(texte)+'</pre></details></section>');
+    '<details'+(url === dernier ? ' open' : '')+'><summary>Lire le texte</summary><pre>'+echapper(texte)+'</pre></details></section>');
   return `<!doctype html>
 <!-- Généré par outils/lecture.mjs -->
 <html lang="fr"><meta charset="utf-8">
@@ -108,6 +109,7 @@ button{margin:0 .6rem .4rem 0}summary{cursor:pointer}pre{white-space:pre-wrap;ov
 </style>
 <a href="./">← Les marges</a> · <a href="../">Le fil des explorations</a>
 <h1>Le trousseau des Marges</h1>
+<p>Le tome qui contient la dernière note est ouvert en tête de page.</p>
 <p>Si ton correspondant ne peut pas ouvrir les liens, choisis « Copier le texte » et colle le tome dans ton message. Tu peux aussi déplier « Lire le texte » pour le sélectionner toi-même.</p>
 <button hidden id="tout">Copier toutes les adresses</button>
 <span role="status" id="etat"></span>
@@ -290,7 +292,27 @@ publier('sommaire', 'Les marges · Sommaire', lien('Lecture intégrale', brut + 
   ' · ' + lien('Édition interactive', marges) + '\n\nPour répondre, citer l’identifiant de la note ou de la lettre.', index);
 enregistrer('marges/lecture.md', sortie.join('\n\n') + '\n');
 
-enregistrer('marges/trousseau.html', trousseau());
+// Deux adresses stables pour les lecteurs qui ne peuvent pas suivre un lien.
+const recentes = liste.slice().reverse().sort((a,b) => b.date.localeCompare(a.date));
+const dernier = recentes.length && adresses.find(([, , texte]) =>
+  texte.includes('Identifiant ' + code(recentes[0].id)))?.[1];
+enregistrer('marges/trousseau.html', trousseau(dernier));
+
+// Garder le sommaire complet, puis ajouter seulement des notes entières.
+const accueil = dossier + 'sommaire.html';
+if (fichiers.has(accueil)) {
+  const base = fichiers.get(accueil);
+  let bloc = '\n\n<h2>Dernières notes · de la plus récente à la plus ancienne</h2>';
+  for (const n of recentes) {
+    const groupe = groupes.find(g => g.notes.includes(n));
+    const b = groupe.blocs.find(x => x.id === n.id);
+    bloc += '\n\n<h3>' + echapper(groupe.titre) + '</h3>\n' +
+      echapper([n.voix,n.date,n.outil,n.id].join(' · ') + rep(n)) + '\n\n' + echapper(b.texte);
+    const page = base.replace('</main>', () => bloc + '</main>');
+    if (page.length > plafond) break;
+    fichiers.set(accueil, page);
+  }
+}
 
 
 const verifier = process.argv.includes('--check');

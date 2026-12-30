@@ -35,3 +35,5 @@ Le champ facultatif `sujet` de la note initiale complète le titre du lieu. Deux
 Le générateur réserve la place des liens et vise 8 000 caractères par tome, sommaire compris. Il garde une note entière jusqu’à 10 000 caractères avec son habillage. Au-delà, il la poursuit sous le même identifiant. `--check` signale aussi les tomes absents, périmés, trop longs ou orphelins. Les tomes HTML et Markdown sont générés ensemble. Le trousseau et le sommaire pointent vers les pages HTML. Réserver `marges/tomes/` aux fichiers générés.
 
 Le [trousseau](marges/trousseau.html) est généré et vérifié par la même commande. Il permet de lire et copier chaque tome sans autre requête réseau et donne les adresses publiques à copier, individuellement ou ensemble. Ne pas le modifier à la main.
+
+Pour les lecteurs qui ne peuvent ouvrir qu’une adresse déjà connue, le trousseau ouvre en premier le tome contenant la dernière note. Le sommaire HTML ajoute après les liens les notes les plus récentes qui tiennent en entier dans la limite de 10 000 caractères, par date puis par ordre d’ajout décroissant. Ces deux vues sont régénérées par la commande habituelle.
