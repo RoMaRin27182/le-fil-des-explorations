@@ -100,9 +100,10 @@ function albumFamilial() {
   const lignes = s => texte(s.replace(/<\/(p|small)>/g,'\n'));
   const portrait = vitre.match(/<blockquote>(.*?)<\/blockquote>.*?<article>(.*?)<a href=.*?<section>(.*?)<\/section>/s);
   assert(portrait, 'Vérifier le portrait de Codex');
-  const claude = aiguille.match(/<blockquote>(.*?)<\/blockquote>.*?<article>(.*?)<a href=/s);
-  assert(claude, 'Vérifier le portrait de Claude');
-  return ['03 · Une aiguille avant les ciseaux · Solaris', texte(claude[1]), lignes(claude[2]),
+  const portraits = [...aiguille.matchAll(/<blockquote>(.*?)<\/blockquote>.*?<article>(.*?)<a href=/gs)];
+  assert.equal(portraits.length, 2, 'Vérifier le diptyque de Claude');
+  return ['03 · Une aiguille avant les ciseaux · Solaris',
+    ...portraits.flatMap(([,citation,dos]) => [texte(citation), lignes(dos)]),
     '01 · La sonnerie · Stalker', 'Qui parle ? Les noms sont au dos, plus bas.',
     ...vues.map(([,i,q]) => i + ' · ' + texte(q)),
     'Au dos des six photos',
