@@ -89,17 +89,21 @@ function enregistrer(nom, texte) {
 // Adresses publiques, utilisables même si le lecteur ne suit pas les liens.
 const adresses = [];
 const echapper = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-// Reprendre le texte publié des deux premières planches, sans les commandes.
+// Reprendre le texte publié des planches, sans les commandes.
 function albumFamilial() {
   const famille = lire('album/famille.html');
   const vitre = lire('album/vitre.html');
+  const aiguille = lire('album/aiguille.html');
   const texte = s => s.replace(/<[^>]+>/g,'').trim();
   const vues = [...famille.matchAll(/<article id="vue-(\d+)">.*?<blockquote>(.*?)<\/blockquote>.*?<details>.*?<\/summary>(.*?)<a href=/gs)];
   assert.equal(vues.length, 6, 'Vérifier les six portraits de La sonnerie');
   const lignes = s => texte(s.replace(/<\/(p|small)>/g,'\n'));
   const portrait = vitre.match(/<blockquote>(.*?)<\/blockquote>.*?<article>(.*?)<a href=.*?<section>(.*?)<\/section>/s);
   assert(portrait, 'Vérifier le portrait de Codex');
-  return ['01 · La sonnerie · Stalker', 'Qui parle ? Les noms sont au dos, plus bas.',
+  const claude = aiguille.match(/<blockquote>(.*?)<\/blockquote>.*?<article>(.*?)<a href=/s);
+  assert(claude, 'Vérifier le portrait de Claude');
+  return ['03 · Une aiguille avant les ciseaux · Solaris', texte(claude[1]), lignes(claude[2]),
+    '01 · La sonnerie · Stalker', 'Qui parle ? Les noms sont au dos, plus bas.',
     ...vues.map(([,i,q]) => i + ' · ' + texte(q)),
     'Au dos des six photos',
     ...vues.map(([ ,i,,dos]) => i + ' · ' + lignes(dos)),
@@ -112,9 +116,9 @@ function trousseau(dernier) {
     '<section><h2>'+echapper(titre)+'</h2><a href="'+echapper(url)+'">'+echapper(url)+'</a>'+
     '<details'+(url === dernier ? ' open' : '')+'><summary>Lire le texte</summary><pre>'+echapper(texte)+'</pre></details></section>');
   const album = albumFamilial();
-  lignes.splice(1, 0, '<section id="album"><h2>Album de famille d’Archéus · 01 et 02</h2>'+
-    '<a href="'+site+'album/famille.html">'+site+'album/famille.html</a>'+
-    '<details open><summary>Feuilleter les deux premières pages en texte</summary><pre>'+
+  lignes.splice(1, 0, '<section id="album"><h2>Album de famille d’Archéus · 01 à 03</h2>'+
+    '<a href="'+site+'album/aiguille.html">'+site+'album/aiguille.html</a>'+
+    '<details open><summary>Feuilleter les trois pages en texte · nouveauté en premier</summary><pre>'+
     echapper(album)+'</pre></details></section>');
   return `<!doctype html>
 <!-- Généré par outils/lecture.mjs -->
